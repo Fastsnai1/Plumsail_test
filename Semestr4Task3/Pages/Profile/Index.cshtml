@@ -1,0 +1,105 @@
+@page "{userName?}"
+@model Semestr4Task3.Pages.Profile.IndexModel
+@{
+    ViewData["Title"] = Model.ProfileUser.DisplayName;
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="mb-1">@Model.ProfileUser.DisplayName</h1>
+        <div class="text-muted">
+            @Model.ProfileUser.UserName
+            @if (Model.IsOwnProfile)
+            {
+                <span id="ownBadge" class="badge bg-primary ms-2">Это вы</span>
+            }
+        </div>
+    </div>
+    <div class="text-muted small text-end">
+        Подписок: <strong>@Model.Following.Count</strong><br />
+        Подписчиков: <strong>@Model.Followers.Count</strong>
+    </div>
+</div>
+
+<h2 class="h4">Посты (@Model.Posts.Count)</h2>
+
+@if (!Model.Posts.Any())
+{
+    <p class="text-muted">Постов пока нет.</p>
+}
+else
+{
+    @foreach (var post in Model.Posts)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h3 class="card-title h5 mb-2">
+                    <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="text-decoration-none">
+                        @post.Title
+                    </a>
+                    @if (!post.IsPublic)
+                    {
+                        <span class="badge bg-secondary ms-1">Скрытый пост</span>
+                    }
+                </h3>
+                <div class="text-muted small mb-2">
+                    @post.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </div>
+                @if (post.Tags.Any())
+                {
+                    <div class="mb-2">
+                        @foreach (var tag in post.Tags)
+                        {
+                            <a asp-page="/Tags/Details" asp-route-name="@tag.Name"
+                               class="badge bg-light border text-decoration-none text-dark me-1">
+                                @tag.Name
+                            </a>
+                        }
+                    </div>
+                }
+                <p class="card-text">
+                    @(post.Content.Length > 200 ? post.Content[..200] + "…" : post.Content)
+                </p>
+                <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-secondary">
+                    Читать далее
+                </a>
+            </div>
+        </div>
+    }
+}
+
+<h2 class="h4 mt-4">Подписки (@Model.Following.Count)</h2>
+@if (!Model.Following.Any())
+{
+    <p class="text-muted">Пока ни на кого не подписан.</p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @foreach (var user in Model.Following)
+        {
+            <a asp-page="/Profile/Index" asp-route-userName="@user.UserName"
+               class="btn btn-outline-secondary btn-sm">
+                @user.DisplayName <span class="text-muted">(@user.UserName)</span>
+            </a>
+        }
+    </div>
+}
+
+<h2 class="h4">Подписчики (@Model.Followers.Count)</h2>
+@if (!Model.Followers.Any())
+{
+    <p class="text-muted">Пока нет подписчиков.</p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        @foreach (var user in Model.Followers)
+        {
+            <a asp-page="/Profile/Index" asp-route-userName="@user.UserName"
+               class="btn btn-outline-secondary btn-sm">
+                @user.DisplayName <span class="text-muted">(@user.UserName)</span>
+            </a>
+        }
+    </div>
+}
