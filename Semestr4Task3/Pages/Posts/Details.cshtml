@@ -1,0 +1,89 @@
+@page "{id:int}"
+@model Semestr4Task3.Pages.Posts.DetailsModel
+@{
+    ViewData["Title"] = Model.Post.Title;
+}
+
+<article>
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <h1 class="h2 mb-0">@Model.Post.Title</h1>
+        @if (Model.IsAuthor)
+        {
+            <div class="btn-group">
+                <a asp-page="/Posts/Edit" asp-route-id="@Model.Post.Id" class="btn btn-outline-primary">
+                    Редактировать
+                </a>
+                <a asp-page="/Posts/Delete" asp-route-id="@Model.Post.Id" class="btn btn-outline-danger">
+                    Удалить
+                </a>
+            </div>
+        }
+    </div>
+
+    <div class="text-muted small mb-3">
+        @Model.Post.Author?.DisplayName &mdash; @Model.Post.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+        @if (!Model.Post.IsPublic)
+        {
+            <span class="badge bg-secondary ms-2">Скрытый пост</span>
+        }
+        @if (Model.Post.UpdatedAt is not null)
+        {
+            <span class="ms-2">(изменён @Model.Post.UpdatedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</span>
+        }
+    </div>
+
+    @if (Model.Post.Tags.Any())
+    {
+        <div class="mb-3">
+            @foreach (var tag in Model.Post.Tags)
+            {
+                <a asp-page="/Tags/Details" asp-route-name="@tag.Name"
+                   class="badge bg-secondary text-decoration-none me-1">
+                    @tag.Name
+                </a>
+            }
+        </div>
+    }
+
+    <div class="mb-4" style="white-space: pre-wrap;">@Model.Post.Content</div>
+
+    @if (Model.IsAuthor && !Model.Post.IsPublic && !string.IsNullOrEmpty(Model.Post.SecretToken))
+    {
+        var secretUrl = $"{Request.Scheme}://{Request.Host}{Url.Page("/Posts/ByToken", new { token = Model.Post.SecretToken })}";
+        <div class="card border-secondary mb-4">
+            <div class="card-body">
+                <h2 class="h6">Секретная ссылка на пост</h2>
+                <p class="small text-muted mb-2">
+                    Пост скрыт из лент. Отправьте эту ссылку тем, кому нужен доступ к нему.
+                </p>
+                <div class="input-group">
+                    <input type="text" readonly class="form-control form-control-sm" id="secretUrl" value="@secretUrl" />
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="copySecretBtn">Копировать</button>
+                </div>
+            </div>
+        </div>
+        <script>
+            document.getElementById('copySecretBtn').addEventListener('click', function () {
+                var input = document.getElementById('secretUrl');
+                var btn = this;
+                input.select();
+                input.setSelectionRange(0, 99999);
+                var copied = false;
+                try {
+                    navigator.clipboard.writeText(input.value);
+                    copied = true;
+                } catch (e) {
+                    copied = document.execCommand('copy');
+                }
+                if (copied) {
+                    btn.textContent = 'Скопировано!';
+                    setTimeout(function () { btn.textContent = 'Копировать'; }, 2000);
+                }
+            });
+        </script>
+    }
+
+    <a asp-page="/Index" class="btn btn-outline-secondary">К списку постов</a>
+</article>
+
+<partial name="_CommentsList" model="Model.CommentsSection" />

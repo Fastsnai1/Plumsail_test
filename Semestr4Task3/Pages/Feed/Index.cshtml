@@ -1,0 +1,58 @@
+@page
+@model Semestr4Task3.Pages.Feed.IndexModel
+@{
+    ViewData["Title"] = "Мои подписки";
+}
+
+<h1 class="mb-4">Мои подписки</h1>
+
+@if (!Model.Posts.Any())
+{
+    <div id="emptyFeed" class="text-muted">
+        @if (Model.SubscribedCount == 0)
+        {
+            <p>Вы ещё ни на кого не подписаны. Зайдите в раздел «Пользователи», чтобы подписаться.</p>
+        }
+        else
+        {
+            <p>У ваших подписок пока нет публичных постов.</p>
+        }
+        <a asp-page="/Users/Index" class="btn btn-outline-primary">Найти пользователей</a>
+    </div>
+}
+else
+{
+    @foreach (var post in Model.Posts)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="card-title h5 mb-2">
+                    <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="text-decoration-none">
+                        @post.Title
+                    </a>
+                </h2>
+                <div class="text-muted small mb-2">
+                    @post.Author?.DisplayName &mdash; @post.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </div>
+                @if (post.Tags.Any())
+                {
+                    <div class="mb-2">
+                        @foreach (var tag in post.Tags)
+                        {
+                            <a asp-page="/Tags/Details" asp-route-name="@tag.Name"
+                               class="badge bg-light border text-decoration-none text-dark me-1">
+                                @tag.Name
+                            </a>
+                        }
+                    </div>
+                }
+                <p class="card-text">
+                    @(post.Content.Length > 200 ? post.Content[..200] + "…" : post.Content)
+                </p>
+                <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-secondary">
+                    Читать далее
+                </a>
+            </div>
+        </div>
+    }
+}

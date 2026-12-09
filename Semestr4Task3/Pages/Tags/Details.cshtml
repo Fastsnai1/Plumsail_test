@@ -1,0 +1,55 @@
+@page "{name}"
+@model Semestr4Task3.Pages.Tags.DetailsModel
+@{
+    ViewData["Title"] = $"Тег: {Model.TagName}";
+}
+
+<h1 class="mb-1">Тег: @Model.TagName</h1>
+<p class="text-muted mb-3">Публичных постов с этим тегом: @Model.Posts.Count</p>
+
+<div class="mb-4 d-flex gap-2 align-items-center flex-wrap">
+    <span class="text-muted small">Сортировка:</span>
+    <a asp-page="Details" asp-route-name="@Model.TagName" asp-route-sort="date-desc"
+       class="btn btn-sm @(Model.Sort == "date-desc" ? "btn-primary" : "btn-outline-primary")">
+        Сначала новые
+    </a>
+    <a asp-page="Details" asp-route-name="@Model.TagName" asp-route-sort="date-asc"
+       class="btn btn-sm @(Model.Sort == "date-asc" ? "btn-primary" : "btn-outline-primary")">
+        Сначала старые
+    </a>
+    <a asp-page="Details" asp-route-name="@Model.TagName" asp-route-sort="title"
+       class="btn btn-sm @(Model.Sort == "title" ? "btn-primary" : "btn-outline-primary")">
+        По названию (А-Я)
+    </a>
+</div>
+
+@if (!Model.Posts.Any())
+{
+    <div id="noPosts" class="text-muted">С этим тегом пока нет публичных постов.</div>
+}
+else
+{
+    @foreach (var post in Model.Posts)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="card-title h5 mb-2">
+                    <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="text-decoration-none">
+                        @post.Title
+                    </a>
+                </h2>
+                <div class="text-muted small mb-2">
+                    @post.Author?.DisplayName &mdash; @post.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </div>
+                <p class="card-text">
+                    @(post.Content.Length > 200 ? post.Content[..200] + "…" : post.Content)
+                </p>
+                <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-secondary">
+                    Читать далее
+                </a>
+            </div>
+        </div>
+    }
+}
+
+<a asp-page="/Tags/Index" class="btn btn-outline-secondary mt-2">Все теги</a>

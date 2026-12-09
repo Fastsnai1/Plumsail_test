@@ -1,0 +1,25 @@
+@page
+@model Semestr4Task3.Pages.Tags.IndexModel
+@{
+    ViewData["Title"] = "Теги";
+}
+
+<h1 class="mb-4">Теги</h1>
+
+@if (!Model.Tags.Any())
+{
+    <p class="text-muted">Тегов пока нет.</p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2">
+        @foreach (var tag in Model.Tags)
+        {
+            <a asp-page="/Tags/Details" asp-route-name="@tag.Name"
+               class="btn btn-outline-secondary btn-sm">
+                @tag.Name
+                <span class="badge bg-secondary">@tag.PostCount</span>
+            </a>
+        }
+    </div>
+}

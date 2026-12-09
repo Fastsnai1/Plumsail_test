@@ -1,0 +1,103 @@
+@page
+@model Semestr4Task4.Pages.Account.MyBooksModel
+@{
+    ViewData["Title"] = "Мои книги";
+}
+
+<h1>Мои книги</h1>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="alert alert-info">
+        Вы ещё не покупали и не арендовали книг.
+        <a asp-page="/Index">Перейти в каталог</a>
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Книга</th>
+                <th>Тип</th>
+                <th>Срок</th>
+                <th>Дата</th>
+                <th>Сумма</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model.Orders)
+            {
+                var bookTitle = order.Book?.Title ?? "—";
+                <tr>
+                    <td>
+                        @if (order.Book != null)
+                        {
+                            <a asp-page="/Books/Details" asp-route-id="@order.BookId">@bookTitle</a>
+                        }
+                        else
+                        {
+                            @bookTitle
+                        }
+                    </td>
+                    <td>
+                        @if (order.Type == "Purchase")
+                        {
+                            <span class="badge bg-primary">Покупка</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Аренда</span>
+                        }
+                    </td>
+                    <td>
+                        @if (order.Type == "Rent")
+                        {
+                            @order.RentDays @:дн.
+                        }
+                        else
+                        {
+                            @:—
+                        }
+                    </td>
+                    <td>@order.StartDate.ToString("dd.MM.yyyy")</td>
+                    <td>@order.TotalPrice.ToString("N0") ₽</td>
+                    <td>
+                        @if (order.Status == "Completed")
+                        {
+                            <span class="badge bg-success">Куплена</span>
+                        }
+                        else if (order.Status == "Active")
+                        {
+                            <span class="badge bg-info text-dark">Активна</span>
+                            @if (order.EndDate.HasValue)
+                            {
+                                var daysLeft = (order.EndDate.Value - DateTime.Now).Days;
+                                <small class="text-muted d-block">
+                                    до @order.EndDate.Value.ToString("dd.MM.yyyy")
+                                    @if (daysLeft > 0)
+                                    {
+                                        <text>(осталось @daysLeft дн.)</text>
+                                    }
+                                    else
+                                    {
+                                        <text>(истекает сегодня)</text>
+                                    }
+                                </small>
+                            }
+                        }
+                        else if (order.Status == "Returned")
+                        {
+                            <span class="badge bg-secondary">Возвращена</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Истекла</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,118 @@
+@page "{id:int}"
+@model DetailsModel
+@{
+    ViewData["Title"] = Model.Trip!.Title;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="Index">Путешествия</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Trip.Title</li>
+    </ol>
+</nav>
+
+<h1 class="mb-1">@Model.Trip.Title</h1>
+<p class="text-muted">
+    Автор: <strong>@Model.Trip.User?.UserName</strong> ·
+    добавлено @Model.Trip.CreatedAt.ToString("dd.MM.yyyy")
+</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        @if (!string.IsNullOrWhiteSpace(Model.Trip.Description))
+        {
+            <p>@Model.Trip.Description</p>
+        }
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-subtitle text-muted mb-2">Местоположение</h6>
+                        <div>@Model.Trip.City, @Model.Trip.Country</div>
+                        <div class="small text-muted">
+                            @Model.Trip.Latitude.ToString("0.0000", new System.Globalization.CultureInfo("ru-RU")),
+                            @Model.Trip.Longitude.ToString("0.0000", new System.Globalization.CultureInfo("ru-RU"))
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-subtitle text-muted mb-2">Стоимость</h6>
+                        <div class="fs-5">@Model.Trip.Cost.ToString("N2", new System.Globalization.CultureInfo("ru-RU")) @Model.Trip.Currency</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-subtitle text-muted mb-2">Даты</h6>
+                        @if (Model.Trip.StartDate is not null && Model.Trip.EndDate is not null)
+                        {
+                            <div>@Model.Trip.StartDate.Value.ToString("dd.MM.yyyy") – @Model.Trip.EndDate.Value.ToString("dd.MM.yyyy")</div>
+                        }
+                        else
+                        {
+                            <span class="text-muted">не указаны</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-subtitle text-muted mb-2">Средняя оценка</h6>
+                        <div class="fs-5">@Model.Trip.AverageRating.ToString("0.0", new System.Globalization.CultureInfo("ru-RU")) / 5</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h5>Оценки</h5>
+        <div class="mb-4">
+            <div class="d-flex justify-content-between"><span>Удобство передвижения</span><span>@Model.Trip.RatingTransport / 5</span></div>
+            <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar" style="width: @(Model.Trip.RatingTransport * 20)%"></div>
+            </div>
+            <div class="d-flex justify-content-between"><span>Безопасность</span><span>@Model.Trip.RatingSafety / 5</span></div>
+            <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar" style="width: @(Model.Trip.RatingSafety * 20)%"></div>
+            </div>
+            <div class="d-flex justify-content-between"><span>Населённость</span><span>@Model.Trip.RatingCrowd / 5</span></div>
+            <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar" style="width: @(Model.Trip.RatingCrowd * 20)%"></div>
+            </div>
+            <div class="d-flex justify-content-between"><span>Растительность</span><span>@Model.Trip.RatingNature / 5</span></div>
+            <div class="progress" style="height: 8px;">
+                <div class="progress-bar" style="width: @(Model.Trip.RatingNature * 20)%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <h5>На карте</h5>
+        <div id="map" class="rounded mb-3" style="height: 400px;"></div>
+        <a asp-page="Index" class="btn btn-outline-secondary">← Ко всем путешествиям</a>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var lat = @Model.Trip.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var lon = @Model.Trip.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var map = L.map('map').setView([lat, lon], 10);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+            L.marker([lat, lon]).addTo(map)
+                .bindPopup('@Model.Trip.City, @Model.Trip.Country')
+                .openPopup();
+        });
+    </script>
+}

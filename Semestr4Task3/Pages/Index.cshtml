@@ -1,0 +1,54 @@
+﻿@page
+@model Semestr4Task3.Pages.IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Публичные посты</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-page="/Posts/Create" class="btn btn-primary">Написать пост</a>
+    }
+</div>
+
+@if (!Model.Posts.Any())
+{
+    <p class="text-muted">Пока нет ни одного публичного поста.</p>
+}
+else
+{
+    @foreach (var post in Model.Posts)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="card-title h5 mb-2">
+                    <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="text-decoration-none">
+                        @post.Title
+                    </a>
+                </h2>
+                <div class="text-muted small mb-2">
+                    @post.Author?.DisplayName &mdash; @post.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </div>
+                @if (post.Tags.Any())
+                {
+                    <div class="mb-2">
+                        @foreach (var tag in post.Tags)
+                        {
+                            <a asp-page="/Tags/Details" asp-route-name="@tag.Name"
+                               class="badge bg-light border text-decoration-none text-dark me-1">
+                                @tag.Name
+                            </a>
+                        }
+                    </div>
+                }
+                <p class="card-text">
+                    @(post.Content.Length > 200 ? post.Content[..200] + "…" : post.Content)
+                </p>
+                <a asp-page="/Posts/Details" asp-route-id="@post.Id" class="btn btn-sm btn-outline-secondary">
+                    Читать далее
+                </a>
+            </div>
+        </div>
+    }
+}

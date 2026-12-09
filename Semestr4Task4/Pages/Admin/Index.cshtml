@@ -1,0 +1,28 @@
+@page
+@model Semestr4Task4.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Панель администратора";
+}
+
+<h1>Панель администратора</h1>
+
+<div class="row g-3 mt-1" style="max-width: 700px;">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Книги</h5>
+                <p class="card-text">Добавление, редактирование, цена, статус и наличие.</p>
+                <a asp-page="/Admin/Books" class="btn btn-primary">Управление книгами</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Заказы и аренды</h5>
+                <p class="card-text">Все покупки и аренды, возврат экземпляров.</p>
+                <a asp-page="/Admin/Orders" class="btn btn-primary">Открыть</a>
+            </div>
+        </div>
+    </div>
+</div>

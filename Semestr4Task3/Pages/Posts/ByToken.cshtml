@@ -1,0 +1,53 @@
+@page "{token}"
+@model Semestr4Task3.Pages.Posts.ByTokenModel
+@{
+    ViewData["Title"] = Model.Post.Title;
+}
+
+<div class="alert alert-info">
+    Этот пост скрыт из общих лент и доступен только по секретной ссылке.
+</div>
+
+<article>
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <h1 class="h2 mb-0">@Model.Post.Title</h1>
+        @if (Model.IsAuthor)
+        {
+            <div class="btn-group">
+                <a asp-page="/Posts/Edit" asp-route-id="@Model.Post.Id" class="btn btn-outline-primary">
+                    Редактировать
+                </a>
+                <a asp-page="/Posts/Delete" asp-route-id="@Model.Post.Id" class="btn btn-outline-danger">
+                    Удалить
+                </a>
+            </div>
+        }
+    </div>
+
+    <div class="text-muted small mb-3">
+        @Model.Post.Author?.DisplayName &mdash; @Model.Post.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+        @if (Model.Post.UpdatedAt is not null)
+        {
+            <span class="ms-1">(изменён @Model.Post.UpdatedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</span>
+        }
+    </div>
+
+    @if (Model.Post.Tags.Any())
+    {
+        <div class="mb-3">
+            @foreach (var tag in Model.Post.Tags)
+            {
+                <a asp-page="/Tags/Details" asp-route-name="@tag.Name"
+                   class="badge bg-secondary text-decoration-none me-1">
+                    @tag.Name
+                </a>
+            }
+        </div>
+    }
+
+    <div class="mb-4" style="white-space: pre-wrap;">@Model.Post.Content</div>
+
+    <a asp-page="/Index" class="btn btn-outline-secondary">К списку постов</a>
+</article>
+
+<partial name="_CommentsList" model="Model.CommentsSection" />

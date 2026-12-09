@@ -1,0 +1,118 @@
+@page "{id:int}"
+@model Semestr4Task4.Pages.Books.DetailsModel
+@{
+    ViewData["Title"] = Model.Book?.Title ?? "Книга";
+}
+
+@if (Model.Book == null)
+{
+    <div class="alert alert-danger">Книга не найдена.</div>
+    <a asp-page="/Index" class="btn btn-primary">К каталогу</a>
+}
+else
+{
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index">Каталог</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Book.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <h1>@Model.Book.Title</h1>
+            <h4 class="text-muted">@Model.Book.Author</h4>
+
+            <table class="table table-striped" style="max-width: 500px;">
+                <tbody>
+                    <tr>
+                        <th>Категория</th>
+                        <td>@Model.Book.Category</td>
+                    </tr>
+                    <tr>
+                        <th>Год написания</th>
+                        <td>@Model.Book.Year</td>
+                    </tr>
+                    <tr>
+                        <th>Цена</th>
+                        <td><strong>@Model.Book.Price.ToString("N0") ₽</strong></td>
+                    </tr>
+                    <tr>
+                        <th>Статус</th>
+                        <td>
+                            @if (Model.Book.Status == "Active")
+                            {
+                                <span class="badge bg-success">В продаже</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Снят с продажи</span>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Доступно экземпляров</th>
+                        <td>
+                            @if (Model.Book.AvailableCount > 0)
+                            {
+                                <span class="badge bg-success">@Model.Book.AvailableCount</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Нет в наличии</span>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h5>Описание</h5>
+            <p>@Model.Book.Description</p>
+
+            @if (TempData["Message"] is string message)
+            {
+                <div class="alert alert-success">@message</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger">@error</div>
+            }
+
+            @if (Model.Book.Status == "Active" && Model.Book.AvailableCount > 0)
+            {
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="row g-2 mb-3" style="max-width: 640px;">
+                        <div class="col-sm-5">
+                            <form method="post" asp-page-handler="Buy">
+                                <input type="hidden" name="id" value="@Model.Book.Id" />
+                                <button type="submit" class="btn btn-success w-100">
+                                    Купить — @Model.Book.Price.ToString("N0") ₽
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-sm-7">
+                            <form method="post" asp-page-handler="Rent" class="d-flex gap-2">
+                                <input type="hidden" name="id" value="@Model.Book.Id" />
+                                <select name="days" class="form-select">
+                                    <option value="14">2 недели — @((Model.Book.Price * 14 / 100).ToString("N0")) ₽</option>
+                                    <option value="30">Месяц — @((Model.Book.Price * 30 / 100).ToString("N0")) ₽</option>
+                                    <option value="90">3 месяца — @((Model.Book.Price * 90 / 100).ToString("N0")) ₽</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary">Арендовать</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-outline-primary mb-3" href="/Account/Login?returnUrl=/Books/Details/@Model.Book.Id">
+                        Войти, чтобы купить или арендовать
+                    </a>
+                }
+            }
+
+            <a asp-page="/Index" class="btn btn-outline-secondary">← Назад к каталогу</a>
+        </div>
+    </div>
+}

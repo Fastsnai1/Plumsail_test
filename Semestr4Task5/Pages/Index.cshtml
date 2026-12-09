@@ -1,0 +1,67 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Дневник путешествий";
+}
+
+<div class="text-center py-4">
+    <h1 class="display-5">Дневник путешествий</h1>
+    <p class="lead text-muted mx-auto" style="max-width: 720px;">
+        Записывайте свои путешествия, делитесь впечатлениями и оценками
+        с другими пользователями, а также знакомьтесь с чужими маршрутами на карте.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap mb-4">
+        <a asp-page="/Trips/Index" class="btn btn-primary btn-lg">Смотреть путешествия</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="/Trips/Create" class="btn btn-outline-primary btn-lg">Добавить путешествие</a>
+        }
+        else
+        {
+            <a asp-page="/Account/Register" class="btn btn-outline-primary btn-lg">Зарегистрироваться</a>
+        }
+    </div>
+
+    <div class="row justify-content-center g-3 mb-5">
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-6">@Model.TripCount</div>
+                    <div class="text-muted">путешествий</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="display-6">@Model.UserCount</div>
+                    <div class="text-muted">пользователей</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.LatestTrips.Any())
+{
+    <h2 class="mb-3">Последние путешествия</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var trip in Model.LatestTrips)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@trip.Title</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">@trip.City, @trip.Country</h6>
+                        <p class="card-text small mb-1">Автор: @trip.User?.UserName</p>
+                        <span class="badge bg-primary">Ср. оценка: @trip.AverageRating.ToString("0.0", new System.Globalization.CultureInfo("ru-RU"))</span>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-page="/Trips/Details" asp-route-id="@trip.Id" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

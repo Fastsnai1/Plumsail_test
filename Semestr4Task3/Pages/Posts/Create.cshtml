@@ -1,0 +1,46 @@
+@page
+@model Semestr4Task3.Pages.Posts.CreateModel
+@{
+    ViewData["Title"] = "Новый пост";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-4">Новый пост</h1>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Title" class="form-label"></label>
+                <input asp-for="Input.Title" class="form-control" />
+                <span asp-validation-for="Input.Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Content" class="form-label"></label>
+                <textarea asp-for="Input.Content" class="form-control" rows="10"></textarea>
+                <span asp-validation-for="Input.Content" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="Input.IsPublic" class="form-check-input" />
+                <label asp-for="Input.IsPublic" class="form-check-label"></label>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Tags" class="form-label"></label>
+                <input asp-for="Input.Tags" class="form-control"
+                       placeholder="например: новости, учёба, технологии" />
+                <span asp-validation-for="Input.Tags" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Опубликовать</button>
+            <a asp-page="/Index" class="btn btn-outline-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

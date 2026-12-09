@@ -1,0 +1,52 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Путешествия";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Путешествия</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-page="Create" class="btn btn-primary">Добавить путешествие</a>
+    }
+</div>
+
+@if (!Model.Trips.Any())
+{
+    <div class="alert alert-info">Путешествий пока нет.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var trip in Model.Trips)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@trip.Title</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            @trip.City, @trip.Country
+                        </h6>
+                        <p class="card-text small mb-2">
+                            Автор: <strong>@trip.User?.UserName</strong>
+                        </p>
+                        @if (trip.StartDate is not null && trip.EndDate is not null)
+                        {
+                            <p class="card-text small mb-2">
+                                @trip.StartDate.Value.ToString("dd.MM.yyyy") – @trip.EndDate.Value.ToString("dd.MM.yyyy")
+                            </p>
+                        }
+                        <p class="card-text mb-2">
+                            <span class="badge bg-secondary">@trip.Cost.ToString("N2", new System.Globalization.CultureInfo("ru-RU")) @trip.Currency</span>
+                            <span class="badge bg-primary">Ср. оценка: @trip.AverageRating.ToString("0.0", new System.Globalization.CultureInfo("ru-RU"))</span>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-page="Details" asp-route-id="@trip.Id" class="btn btn-outline-primary btn-sm">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,55 @@
+@page "{id:int?}"
+@model Semestr4Task4.Pages.Admin.BooksEditModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Редактирование книги" : "Добавление книги";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<form method="post" class="row g-3" style="max-width: 700px;">
+    <input type="hidden" asp-for="Book.Id" />
+    <div class="col-12">
+        <label asp-for="Book.Title" class="form-label">Название</label>
+        <input asp-for="Book.Title" class="form-control" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Book.Author" class="form-label">Автор</label>
+        <input asp-for="Book.Author" class="form-control" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Book.Category" class="form-label">Категория</label>
+        <input asp-for="Book.Category" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Book.Year" class="form-label">Год написания</label>
+        <input asp-for="Book.Year" class="form-control" type="number" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Book.Price" class="form-label">Цена, ₽</label>
+        <input asp-for="Book.Price" class="form-control" type="number" step="0.01" min="0" required />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Book.AvailableCount" class="form-label">Экземпляров в наличии</label>
+        <input asp-for="Book.AvailableCount" class="form-control" type="number" min="0" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Book.Status" class="form-label">Статус</label>
+        <select asp-for="Book.Status" class="form-select">
+            <option value="Active">В продаже</option>
+            <option value="Disabled">Снят с продажи</option>
+        </select>
+    </div>
+    <div class="col-12">
+        <label asp-for="Book.Description" class="form-label">Описание</label>
+        <textarea asp-for="Book.Description" class="form-control" rows="4"></textarea>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a asp-page="/Admin/Books" class="btn btn-secondary">Отмена</a>
+    </div>
+</form>
