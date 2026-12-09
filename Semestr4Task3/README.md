@@ -2,6 +2,8 @@
 
 Учебное веб-приложение-блог на ASP.NET Core Razor Pages (.NET 10) с EF Core и SQLite.
 
+**Документация:** подробный анализ выполненной работы и рекомендации по устранению ошибок — в файле [ANALYSIS.md](ANALYSIS.md).
+
 ## Требования
 
 - .NET SDK 10.0 или выше
@@ -42,8 +44,6 @@ dotnet run
 http://localhost:5222/Posts/ByToken/demo-secret-link-token
 ```
 
-(Страница заработает после реализации этапа «видимость постов».)
-
 ## Структура проекта
 
 ```
@@ -54,12 +54,23 @@ Semestr4Task3/
 ├── Models/
 │   ├── ApplicationUser.cs    — пользователь (расширение IdentityUser)
 │   ├── Post.cs               — пост (публичный / скрытый по ссылке)
-│   ├── Tag.cs                — тег
+│   ├── Tag.cs                — тег + парсер строки тегов
 │   ├── Subscription.cs       — подписка «кто на кого подписан»
-│   └── Comment.cs            — комментарий к посту
-├── Pages/                    — страницы Razor Pages
+│   ├── Comment.cs            — комментарий к посту
+│   └── CommentSectionViewModel.cs — модель секции комментариев
+├── Pages/
+│   ├── Account/              — Register, Login, Logout
+│   ├── Posts/                — Create, Details, Edit, Delete, ByToken (секретная ссылка)
+│   ├── Users/                — список пользователей, подписка/отписка
+│   ├── Feed/                 — лента «Мои подписки»
+│   ├── Tags/                 — облако тегов + посты по тегу с сортировкой
+│   ├── Profile/              — профиль: посты, подписки, подписчики
+│   ├── Comments/             — удаление комментария
+│   └── Shared/               — _Layout, _CommentsList и др.
 ├── Program.cs                — конфигурация: DbContext, Identity, севдинг
 ├── appsettings.json          — строка подключения к SQLite
+├── ANALYSIS.md               — анализ работы и рекомендации по ошибкам
+├── README.md                 — этот файл
 └── blog.db                   — файл базы (создаётся автоматически, в git не коммитится)
 ```
 
