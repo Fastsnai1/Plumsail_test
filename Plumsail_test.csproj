@@ -6,4 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Remove=".gitignore" />
+    <None Remove="remove_vs_bin.obj_files.ps1" />
+  </ItemGroup>
+
 </Project>
